@@ -618,21 +618,26 @@ async def on_command_error(
     if isinstance(error, commands.CommandNotFound):
         return
 
-    if isinstance(error, commands.MissingPermissions):
-        if ctx.command is not None and ctx.command.name == "vch":
-            await ctx.send(
-                "La commande `!vch` est réservée au staff ayant "
-                "la permission « Gérer les messages »."
-                elif ctx.command is not None and ctx.command.name == "ticketsetup":
-                await ctx.send("Seuls les administrateurs peuvent configurer les tickets.")
-            )
-        elif ctx.command is not None and ctx.command.name == "vchsetup":
-            await ctx.send("Seuls les administrateurs peuvent configurer le salon des vouches.")
-        elif ctx.command is not None and ctx.command.name == "ticketsetup":
-            await ctx.send("Seuls les administrateurs peuvent configurer le panneau de tickets.")
-        else:
-            await ctx.send("Seuls les administrateurs peuvent publier le panneau.")
-        return
+        if isinstance(error, commands.MissingPermissions):
+            if ctx.command is not None and ctx.command.name == "vch":
+                await ctx.send(
+                    "La commande `!vch` est réservée au staff ayant "
+                    "la permission « Gérer les messages »."
+                )
+            elif ctx.command is not None and ctx.command.name == "vchsetup":
+                await ctx.send(
+                    "Seuls les administrateurs peuvent configurer "
+                    "le salon des vouches."
+                )
+            elif ctx.command is not None and ctx.command.name == "ticketsetup":
+                await ctx.send(
+                    "Seuls les administrateurs peuvent configurer les tickets."
+                )
+            else:
+                await ctx.send(
+                    "Seuls les administrateurs peuvent publier le panneau."
+                )
+            return
 
     if isinstance(error, commands.MissingRequiredArgument):
         if ctx.command is not None and ctx.command.name == "ticketsetup":
