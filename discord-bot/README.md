@@ -47,6 +47,18 @@ python3 discord-bot/main.py
 Tu peux aussi choisir le workflow **Discord Bot** dans Replit pour le démarrer
 et consulter ses journaux.
 
+## Garder le bot actif 24 h/24
+
+Le projet est configuré pour une Reserved VM (`deploymentTarget = "vm"`), adaptée
+aux bots qui doivent rester connectés. Le workflow **Discord Bot** lance le
+processus dans le workspace, mais ne garantit pas à lui seul une disponibilité
+continue.
+
+Avant de publier, ajoute aussi `DISCORD_TOKEN` dans **Publishing > Production app
+secrets** : le secret du workspace de développement n'est pas transféré
+automatiquement. Vérifie le coût mensuel affiché pour la machine choisie, puis
+clique sur **Publish** pour démarrer le bot en continu.
+
 ## Commandes
 
 - `!ppl` envoie le lien PayPal configuré.
