@@ -27,6 +27,7 @@ from vouches import (
     register_saved_vouch_views,
     sanitize_vouch_text,
 )
+from ticketsetup import TicketSetupView
 from tickets import (
     TicketConfig,
     TicketManager,
@@ -34,7 +35,6 @@ from tickets import (
     register_saved_ticket_views,
     ticket_panel_embed,
 )
-from ticket_setup import TicketSetupView
 
 logging.basicConfig(
     level=logging.INFO,
@@ -587,7 +587,29 @@ async def verify_setup(
         allowed_mentions=discord.AllowedMentions.none(),
     )
 
+@bot.command(name="ticketsetup")
+@commands.guild_only()
+@commands.has_guild_permissions(administrator=True)
+async def ticket_setup(ctx: commands.Context[commands.Bot]) -> None:
+    guild = ctx.guild
+    if guild is None:
+        return
 
+    config = ticket_manager.get_config(guild.id)
+
+    view = TicketSetupView(
+        ticket_manager,
+        guild,
+        ctx.channel,
+        config,
+    )
+
+    message = await ctx.send(
+        embed=view.build_embed(),
+        view=view,
+        allowed_mentions=discord.AllowedMentions.none(),
+    )
+    view.message = message
 @bot.event
 async def on_command_error(
     ctx: commands.Context[commands.Bot],
@@ -601,6 +623,8 @@ async def on_command_error(
             await ctx.send(
                 "La commande `!vch` est réservée au staff ayant "
                 "la permission « Gérer les messages »."
+                elif ctx.command is not None and ctx.command.name == "ticketsetup":
+                await ctx.send("Seuls les administrateurs peuvent configurer les tickets.")
             )
         elif ctx.command is not None and ctx.command.name == "vchsetup":
             await ctx.send("Seuls les administrateurs peuvent configurer le salon des vouches.")

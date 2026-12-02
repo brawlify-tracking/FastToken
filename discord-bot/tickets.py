@@ -220,7 +220,7 @@ class TicketSelect(discord.ui.Select):
             return
 
         option = self.values[0]
-        name = f"ticket-{_slug(option)}-{_slug(member.name)[:30]}"[:100]
+        name = f"{_slug(option)}-{member.id}"[:100]
         topic = (
             f"ticket_owner={member.id};ticket_status=open;"
             f"ticket_type={_slug(option)}"
