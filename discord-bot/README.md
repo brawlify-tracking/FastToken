@@ -59,8 +59,7 @@ Aucun déploiement Reserved VM n'est configuré.
 - `!ltc` envoie l'adresse « Shin Addy » configurée.
 - `!ltcy` envoie l'adresse « Yasko Addy » configurée.
 - `!verifysetup @Rôle` publie un panneau de vérification dans le salon courant.
-- `!ticketsetup #Catégorie @Staff Option 1 | Option 2` configure et publie
-  un panneau de tickets à choix multiples.
+- `!ticketsetup` ouvre le setup guidé et publie un panneau de tickets à choix multiples.
 - `!vchsetup #salon` configure le salon de publication des vouches; sans argument,
   la commande affiche le salon actuel.
 - `!vch` envoie le texte de vouch séparément, propose une note de 1 à 5 étoiles,
@@ -71,17 +70,14 @@ Si une valeur est encore vide ou invalide, le bot explique quel réglage corrige
 
 ## Configurer les tickets
 
-Un administrateur lance la commande dans le salon où le panneau doit apparaître :
+Un administrateur lance `!ticketsetup` dans le salon où le panneau doit apparaître.
+Dans le menu :
 
-```text
-!ticketsetup #Tickets @Staff Commande / paiement | Support général | Autre demande
-```
-
-Remplace `#Tickets` par une catégorie Discord, `@Staff` par le rôle qui doit
-voir les tickets, puis écris de 1 à 25 options séparées par `|`. Pour inclure
-l'option choisie **Commande / paiement**, ajoute-la à cette liste avec les autres
-types que tu veux proposer. Les options peuvent être ajoutées ou renommées en
-relançant la commande. Les réglages sont gardés après le redémarrage.
+1. Sélectionne la catégorie Discord où les tickets seront créés.
+2. Sélectionne le rôle du staff qui pourra les voir.
+3. Le choix **Commande / paiement** est prérempli. Utilise **Modifier les options**
+   pour ajouter ou remplacer les options, une par ligne, jusqu'à 25.
+4. Appuie sur **Publier le menu**. Les réglages sont gardés après le redémarrage.
 
 Le bot doit pouvoir gérer les salons dans la catégorie et publier des embeds dans
 le salon du panneau. Le menu crée un salon privé pour le membre et le staff; un

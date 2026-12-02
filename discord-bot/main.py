@@ -32,7 +32,9 @@ from tickets import (
     TicketManager,
     TicketPanelView,
     register_saved_ticket_views,
+    ticket_panel_embed,
 )
+from ticket_setup import TicketSetupView
 
 logging.basicConfig(
     level=logging.INFO,
@@ -123,21 +125,56 @@ async def litecoin_yasko(ctx: commands.Context[commands.Bot]) -> None:
 @commands.has_guild_permissions(administrator=True)
 async def ticket_setup(
     ctx: commands.Context[commands.Bot],
-    category: discord.CategoryChannel,
-    staff_role: discord.Role,
+    category: discord.CategoryChannel | None = None,
+    staff_role: discord.Role | None = None,
     *,
-    raw_options: str,
+    raw_options: str | None = None,
 ) -> None:
-    """Configure a ticket panel and its selectable ticket types."""
+    """Open the guided setup or quickly configure a ticket panel."""
     guild = ctx.guild
     if guild is None:
         await ctx.send("Cette commande doit être utilisée dans un serveur.")
         return
+
+    bot_member = guild.me
+    if category is None and staff_role is None and raw_options is None:
+        panel_permissions = (
+            ctx.channel.permissions_for(bot_member) if bot_member else None
+        )
+        if (
+            panel_permissions is None
+            or not panel_permissions.send_messages
+            or not panel_permissions.embed_links
+        ):
+            await ctx.send(
+                "Le bot doit pouvoir envoyer des messages et des embeds dans ce salon."
+            )
+            return
+
+        view = TicketSetupView(
+            ticket_manager,
+            guild,
+            ctx.channel,
+            ticket_manager.get_config(guild.id),
+        )
+        view.message = await ctx.send(
+            embed=view.build_embed(),
+            view=view,
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+        return
+
+    if category is None or staff_role is None or raw_options is None:
+        await ctx.send(
+            "Pour le setup guidé, lance `!ticketsetup` sans argument. "
+            "Tu peux aussi utiliser la commande rapide complète."
+        )
+        return
+
     if staff_role.is_default() or staff_role.managed:
         await ctx.send("Choisis un rôle de staff normal, pas un rôle géré.")
         return
 
-    bot_member = guild.me
     panel_permissions = (
         ctx.channel.permissions_for(bot_member) if bot_member else None
     )
@@ -172,22 +209,9 @@ async def ticket_setup(
         )
         return
 
-    embed = discord.Embed(
-        title="Ouvrir un ticket",
-        description=(
-            "Choisis le type de demande dans le menu ci-dessous. "
-            "Un salon privé sera créé pour toi et le staff."
-        ),
-        color=discord.Color(0x5865F2),
-    )
-    embed.add_field(
-        name="Options disponibles",
-        value="\n".join(f"• {option}" for option in options),
-        inline=False,
-    )
     try:
         await ctx.send(
-            embed=embed,
+            embed=ticket_panel_embed(options),
             view=TicketPanelView(ticket_manager, guild.id),
             allowed_mentions=discord.AllowedMentions.none(),
         )

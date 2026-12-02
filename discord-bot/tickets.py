@@ -133,6 +133,23 @@ def _slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", ascii_value).strip("-") or "ticket"
 
 
+def ticket_panel_embed(options: tuple[str, ...]) -> discord.Embed:
+    embed = discord.Embed(
+        title="Ouvrir un ticket",
+        description=(
+            "Choisis le type de demande dans le menu ci-dessous. "
+            "Un salon privé sera créé pour toi et le staff."
+        ),
+        color=discord.Color(0x5865F2),
+    )
+    embed.add_field(
+        name="Options disponibles",
+        value="\n".join(f"• {option}" for option in options),
+        inline=False,
+    )
+    return embed
+
+
 class TicketSelect(discord.ui.Select):
     def __init__(self, manager: TicketManager, guild_id: int) -> None:
         config = manager.get_config(guild_id)
