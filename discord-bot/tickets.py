@@ -373,48 +373,23 @@ class TicketCloseButton(discord.ui.Button):
             return
 
         await interaction.response.defer(ephemeral=True, thinking=True)
-        owner = guild.get_member(owner_id) or discord.Object(id=owner_id)
-        closed_topic = _TICKET_STATUS.sub("ticket_status=closed", topic or "")
+
         try:
-            await channel.set_permissions(
-                owner,
-                overwrite=discord.PermissionOverwrite(
-                    view_channel=False,
-                    send_messages=False,
-                    read_message_history=False,
-                ),
-                reason="Ticket fermé par son auteur ou le staff",
-            )
-            await channel.edit(
-                name=f"closed-{channel.name}"[:100],
-                topic=closed_topic,
-                reason="Ticket fermé; historique conservé",
+            await channel.delete(
+                reason="Ticket fermé par son auteur ou le staff"
             )
         except discord.Forbidden:
             await interaction.followup.send(
-                "Je n'ai pas pu fermer le ticket. Vérifie ma permission "
-                "« Gérer les salons ».",
+                "Je n'ai pas la permission de supprimer ce ticket.",
                 ephemeral=True,
             )
             return
         except discord.HTTPException:
             await interaction.followup.send(
-                "Discord n'a pas pu fermer le ticket. Réessaie ou contacte le staff.",
+                "Impossible de supprimer le ticket. Réessaie.",
                 ephemeral=True,
             )
             return
-
-        if interaction.message is not None:
-            try:
-                await interaction.message.edit(
-                    view=TicketCloseView(self.manager, disabled=True)
-                )
-            except discord.HTTPException:
-                pass
-        await interaction.followup.send(
-            "Ticket fermé. L'historique est conservé pour le staff.",
-            ephemeral=True,
-        )
 
 
 class TicketCloseView(discord.ui.View):
