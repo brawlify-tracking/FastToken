@@ -27,7 +27,7 @@ from vouches import (
     register_saved_vouch_views,
     sanitize_vouch_text,
 )
-from ticketsetup import TicketSetupView
+from ticket_setup import TicketSetupView
 from tickets import (
     TicketConfig,
     TicketManager,
