@@ -27,6 +27,12 @@ from vouches import (
     register_saved_vouch_views,
     sanitize_vouch_text,
 )
+from tickets import (
+    TicketConfig,
+    TicketManager,
+    TicketPanelView,
+    register_saved_ticket_views,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -34,6 +40,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("payment-bot")
 vouch_manager = VouchManager()
+ticket_manager = TicketManager()
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -43,6 +50,7 @@ class PaymentBot(commands.Bot):
         await super().setup_hook()
         register_saved_verification_views(self)
         register_saved_vouch_views(self, vouch_manager)
+        register_saved_ticket_views(self, ticket_manager)
 
 
 bot = PaymentBot(command_prefix="!", intents=intents, help_command=None)
@@ -108,6 +116,86 @@ async def litecoin(ctx: commands.Context[commands.Bot]) -> None:
 async def litecoin_yasko(ctx: commands.Context[commands.Bot]) -> None:
     """Send Yasko's configured Litecoin address."""
     await _send_litecoin_address(ctx, "Yasko Addy", LITECOIN_ADDRESS_YASKO)
+
+
+@bot.command(name="ticketsetup")
+@commands.guild_only()
+@commands.has_guild_permissions(administrator=True)
+async def ticket_setup(
+    ctx: commands.Context[commands.Bot],
+    category: discord.CategoryChannel,
+    staff_role: discord.Role,
+    *,
+    raw_options: str,
+) -> None:
+    """Configure a ticket panel and its selectable ticket types."""
+    guild = ctx.guild
+    if guild is None:
+        await ctx.send("Cette commande doit être utilisée dans un serveur.")
+        return
+    if staff_role.is_default() or staff_role.managed:
+        await ctx.send("Choisis un rôle de staff normal, pas un rôle géré.")
+        return
+
+    bot_member = guild.me
+    panel_permissions = (
+        ctx.channel.permissions_for(bot_member) if bot_member else None
+    )
+    category_permissions = (
+        category.permissions_for(bot_member) if bot_member else None
+    )
+    if (
+        panel_permissions is None
+        or not panel_permissions.send_messages
+        or not panel_permissions.embed_links
+        or category_permissions is None
+        or not category_permissions.manage_channels
+    ):
+        await ctx.send(
+            "Le bot doit pouvoir publier un embed dans ce salon et avoir "
+            "« Gérer les salons » dans la catégorie choisie."
+        )
+        return
+
+    options = tuple(option.strip() for option in raw_options.split("|"))
+    try:
+        config = TicketConfig(
+            category_id=category.id,
+            staff_role_id=staff_role.id,
+            options=options,
+        )
+        ticket_manager.set_config(guild.id, config)
+    except (OSError, ValueError):
+        await ctx.send(
+            "Impossible d'enregistrer ce setup. Vérifie que tu as donné "
+            "entre 1 et 25 options distinctes, séparées par `|`."
+        )
+        return
+
+    embed = discord.Embed(
+        title="Ouvrir un ticket",
+        description=(
+            "Choisis le type de demande dans le menu ci-dessous. "
+            "Un salon privé sera créé pour toi et le staff."
+        ),
+        color=discord.Color(0x5865F2),
+    )
+    embed.add_field(
+        name="Options disponibles",
+        value="\n".join(f"• {option}" for option in options),
+        inline=False,
+    )
+    try:
+        await ctx.send(
+            embed=embed,
+            view=TicketPanelView(ticket_manager, guild.id),
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+    except discord.HTTPException:
+        await ctx.send(
+            "Le setup est enregistré, mais je n'ai pas pu publier le panneau. "
+            "Vérifie mes permissions dans ce salon."
+        )
 
 
 @bot.command(name="vchsetup")
@@ -492,16 +580,31 @@ async def on_command_error(
             )
         elif ctx.command is not None and ctx.command.name == "vchsetup":
             await ctx.send("Seuls les administrateurs peuvent configurer le salon des vouches.")
+        elif ctx.command is not None and ctx.command.name == "ticketsetup":
+            await ctx.send("Seuls les administrateurs peuvent configurer le panneau de tickets.")
         else:
             await ctx.send("Seuls les administrateurs peuvent publier le panneau.")
         return
 
     if isinstance(error, commands.MissingRequiredArgument):
+        if ctx.command is not None and ctx.command.name == "ticketsetup":
+            await ctx.send(
+                "Utilisation : `!ticketsetup #Catégorie @RôleStaff "
+                "Commande / paiement | Autre option`"
+            )
+            return
         if ctx.command is not None and ctx.command.name == "verifysetup":
             await ctx.send("Utilisation : `!verifysetup @RôleVérifié`")
             return
 
     if isinstance(error, commands.BadArgument):
+        if ctx.command is not None and ctx.command.name == "ticketsetup":
+            await ctx.send(
+                "Utilisation : `!ticketsetup #Catégorie @RôleStaff "
+                "Commande / paiement | Autre option`. Mentionne une catégorie "
+                "et un rôle du serveur."
+            )
+            return
         if ctx.command is not None and ctx.command.name == "vchsetup":
             await ctx.send("Utilisation : `!vchsetup #vouches`")
             return

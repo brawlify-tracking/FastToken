@@ -53,6 +53,8 @@ et consulter ses journaux.
 - `!ltc` envoie l'adresse « Shin Addy » configurée.
 - `!ltcy` envoie l'adresse « Yasko Addy » configurée.
 - `!verifysetup @Rôle` publie un panneau de vérification dans le salon courant.
+- `!ticketsetup #Catégorie @Staff Option 1 | Option 2` configure et publie
+  un panneau de tickets à choix multiples.
 - `!vchsetup #salon` configure le salon de publication des vouches; sans argument,
   la commande affiche le salon actuel.
 - `!vch` envoie le texte de vouch séparément, propose une note de 1 à 5 étoiles,
@@ -60,6 +62,25 @@ et consulter ses journaux.
   ticket est supprimé seulement après réception du vouch et d'une note.
 
 Si une valeur est encore vide ou invalide, le bot explique quel réglage corriger.
+
+## Configurer les tickets
+
+Un administrateur lance la commande dans le salon où le panneau doit apparaître :
+
+```text
+!ticketsetup #Tickets @Staff Commande / paiement | Support général | Autre demande
+```
+
+Remplace `#Tickets` par une catégorie Discord, `@Staff` par le rôle qui doit
+voir les tickets, puis écris de 1 à 25 options séparées par `|`. Pour inclure
+l'option choisie **Commande / paiement**, ajoute-la à cette liste avec les autres
+types que tu veux proposer. Les options peuvent être ajoutées ou renommées en
+relançant la commande. Les réglages sont gardés après le redémarrage.
+
+Le bot doit pouvoir gérer les salons dans la catégorie et publier des embeds dans
+le salon du panneau. Le menu crée un salon privé pour le membre et le staff; un
+membre ne peut avoir qu'un seul ticket ouvert à la fois. Le bouton **Fermer le
+ticket** masque le salon au membre et conserve l'historique pour le staff.
 
 ## Publier les vouches
 

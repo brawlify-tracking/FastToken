@@ -1,3 +1,4 @@
 - [Discord payment messages](discord-payment-messages.md) — preserve the approved PayPal button and copyable Litecoin embed.
 - [Discord verification flow](discord-verification-flow.md) — keep member verification button-based and role-assigning.
-- [Discord vouch flow](discord-vouches.md) — use the approved in-Discord setup and anonymous, one-message vouch forwarding flow.
+- [Discord vouch flow](discord-vouches.md) — preserve the approved bilingual, rated vouch flow with public attribution and conditional ticket deletion.
+- [Discord ticket setup](discord-tickets.md) — keep ticket types configurable by admins and preserve ticket history on normal closure.

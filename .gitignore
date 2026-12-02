@@ -21,6 +21,7 @@ node_modules
 __pycache__/
 *.py[cod]
 /discord-bot/vouch_pending.json
+/discord-bot/ticket_settings.json
 
 # IDEs and editors
 /.idea
